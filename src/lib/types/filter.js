@@ -18,7 +18,7 @@ const lexicon = [
     // White Space, Number Values
     /(\s+)/, /([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)(?![\w+-])/,
     // Boolean Values, Empty Values, String Values
-    /(false|true)+/, /(null)+/, /("(?:[^"]|\\.|\n)*")/,
+    /(false|true)+/, /(null)+/, /(".*?")/,
     // Logical Groups, Complex Attribute Value Filters
     /(\((?:.*?)\))/, /(\[(?:.*?)][.]?)/,
     // Logical Operators and Comparators
@@ -29,7 +29,7 @@ const lexicon = [
 ];
 
 // Parsing Pattern Matcher
-const patterns = new RegExp(`^(?:${lexicon.map(({source}) => source).join("|")})`, "i");
+const patterns = new RegExp(`^(?:${lexicon.map(({source}) => source).join("|")})`, "is");
 // Split a path by fullstops when they aren't in a filter group or decimal
 const pathSeparator = /(?<![^\w]\d)\.(?!\d[^\w]|[^[]*])/g;
 // Extract attributes and filter strings from path parts

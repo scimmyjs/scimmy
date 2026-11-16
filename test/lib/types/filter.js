@@ -1,3 +1,4 @@
+import {Worker} from "node:worker_threads";
 import {promises as fs} from "fs";
 import path from "path";
 import url from "url";
@@ -67,6 +68,23 @@ describe("SCIMMY.Types.Filter", () => {
                     {name: "SCIMError", status: 400, scimType: "invalidFilter", 
                         message: "Unexpected token ')' in filter"},
                     `Filter type class did not reject 'expression' parameter with unmatched closing ')' bracket`);
+            });
+            
+            it("should be resilient to ReDoS attack", async function () {
+                const task = new Promise((_, reject) => {
+                    const worker = new Worker(`
+                        import {Filter} from "#@/lib/types/filter.js";
+                        new Filter("userName Eq \\"Test\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\");
+                    `, {eval: true});
+                    
+                    worker.on("error", reject);
+                    setTimeout(() => reject("Filter parsing stalled after 500ms and was not resilient to ReDoS expressions"), 500);
+                });
+                
+                await assert.rejects(() => task,
+                    {name: "SCIMError", status: 400, scimType: "invalidFilter",
+                        message: `Unexpected token '"Test\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\' in filter`},
+                    `Filter type class did not reject 'expression' parameter susceptible to ReDoS attack`);
             });
             
             it("should parse simple expressions without logical or grouping operators", async function () {
