@@ -370,7 +370,7 @@ export class Resource {
      * @param {typeof SCIMMY.Messages.PatchOp.id[]} message.schemas - list exclusively containing SCIM PatchOp message schema ID
      * @param {SCIMMY.Messages.PatchOp~PatchOpOperation[]} message.Operations - PatchOp operations to be applied
      * @param {T} [ctx] - any additional context information to pass to the ingress/egress handlers
-     * @returns {S} the resource type instance after patching and consumption by ingress method
+     * @returns {S | void} the resource type instance after patching and consumption by ingress method, or undefined if nothing changed
      * @abstract
      */
     async patch(message, ctx) {
